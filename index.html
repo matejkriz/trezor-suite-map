@@ -618,7 +618,13 @@
                 border-radius: 4px;
                 font: 600 11.5px/1 var(--font);
                 font-variant-numeric: tabular-nums;
+                white-space: nowrap;
                 flex: none;
+            }
+            .sc.range {
+                width: auto;
+                min-width: 34px;
+                padding: 0 6px;
             }
             .sc.b0 {
                 background: var(--s0);
@@ -674,14 +680,22 @@
                 font-size: 12px;
                 color: var(--ink-2);
             }
+            .legend.scores {
+                gap: 4px 6px;
+            }
             .legend .item {
                 display: inline-flex;
                 align-items: center;
                 gap: 5px;
             }
+            .legend.scores .item {
+                gap: 4px;
+            }
             .legend .sc {
-                width: 20px;
-                height: 16px;
+                width: auto;
+                min-width: 22px;
+                height: 18px;
+                padding: 0 5px;
                 font-size: 10.5px;
             }
             .ldot {
@@ -2009,9 +2023,14 @@
                 margin-top: 4px;
             }
             .tip .tr .sc {
-                width: 20px;
-                height: 16px;
+                width: 22px;
+                height: 18px;
                 font-size: 10.5px;
+            }
+            .tip .tr .sc.range {
+                width: auto;
+                min-width: 32px;
+                padding: 0 5px;
             }
             dialog.lb {
                 border: 0;
@@ -154070,7 +154089,7 @@
                     .join('')}</select></label>`;
             }
             function scoreLegend() {
-                return `<span class="legend" aria-label="Score legend">${BUCKETS.map(b => `<span class="item" title="${esc(b.name)}"><span class="sc b${b.k}">${b.label}</span></span>`).join('')}<span class="item"><span class="sc na">–</span>n/a</span></span>`;
+                return `<span class="legend scores" aria-label="Score legend">${BUCKETS.map(b => `<span class="item" title="${esc(b.name)}"><span class="sc b${b.k}">${b.label}</span></span>`).join('')}<span class="item"><span class="sc na">–</span>n/a</span></span>`;
             }
             function renderTree() {
                 const rows = visibleRows();
@@ -154865,11 +154884,11 @@
                     )
                         .map(
                             b =>
-                                `<div class="tr"><span class="sc b${b.k}">${b.label}</span>${c[b.k]} × ${esc(b.name.toLowerCase())}</div>`,
+                                `<div class="tr"><span class="sc range b${b.k}">${b.label}</span>${c[b.k]} × ${esc(b.name.toLowerCase())}</div>`,
                         )
                         .join(
                             '',
-                        )}${c.na ? `<div class="tr"><span class="sc na">–</span>${c.na} not on platform</div>` : ''}${c.un ? `<div class="tr"><span class="sc un">?</span>${c.un} not assessed</div>` : ''}`;
+                        )}${c.na ? `<div class="tr"><span class="sc range na">–</span>${c.na} not on platform</div>` : ''}${c.un ? `<div class="tr"><span class="sc range un">?</span>${c.un} not assessed</div>` : ''}`;
                 }
                 if (t.dataset.tipLink && state.sel) {
                     const g = selGroups.get(t.dataset.tipLink);
@@ -155022,11 +155041,11 @@
                     <dl class="kv" style="grid-template-columns:60px 1fr">${r
                         .map(
                             ([k, v]) =>
-                                `<dt><span class="sc b${bucket(parseInt(k, 10))}">${esc(k)}</span></dt><dd>${esc(v)}</dd>`,
+                                `<dt><span class="sc range b${bucket(parseInt(k, 10))}">${esc(k)}</span></dt><dd>${esc(v)}</dd>`,
                         )
                         .join(
                             '',
-                        )}<dt><span class="sc na">–</span></dt><dd>The feature does not exist on that platform.</dd><dt><span class="sc un">?</span></dt><dd>Not assessed.</dd></dl>
+                        )}<dt><span class="sc range na">–</span></dt><dd>The feature does not exist on that platform.</dd><dt><span class="sc range un">?</span></dt><dd>Not assessed.</dd></dl>
                     <p class="hint">Scores rate written test verification (automated E2E and manual procedures), not current pass rates. Android axes exclude iOS-only tests. Columns: Desktop E2E, Desktop manual, Android E2E, Android manual.</p>`
                             : ''
                     }
