@@ -1,0 +1,14 @@
+{
+    "name": "trezor-suite-map",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "map:build": "node build.ts",
+        "map:explorer": "node explorer.ts",
+        "map:verify": "node verify.ts",
+        "map:routes": "node screen-audit/routes.ts",
+        "map:routes:check": "node screen-audit/routes.ts --check",
+        "map:screen-audit": "node screen-audit/verify.ts",
+        "map:validate-flows": "node capture-flows.ts validate"
+    }
+}
