@@ -139,14 +139,14 @@ node capture-flows.ts replay --agent-device <cli> [--device <name>] [--start-sta
 
 The area inventories and independent parity/source audits are in [parts](./parts). Their preliminary notes describe those individual investigations; the reconciled `platforms`, conditions and `parity_audit` fields in the canonical dataset take precedence.
 
-From the repository root (set `TREZOR_SUITE_DIR=/path/to/trezor-suite` if the `trezor-suite` checkout is not a sibling `../trezor-suite` directory):
+From the repository root (set `TREZOR_SUITE_DIR=/path/to/trezor-suite` if the `trezor-suite` checkout is not a sibling `../trezor-suite` directory; to reproduce or verify the current audited snapshot without drift, point `TREZOR_SUITE_DIR` at a checkout/worktree of `trezor/trezor-suite` at `cc9f201eaa7d2e1212624d4f1e565dce3f727060`):
 
 ```sh
 node build.ts
 node verify.ts
 ```
 
-`build.ts` regenerates `public/index.html` through `explorer.ts` and `public/overview.html` directly; Vercel serves `public/` (`vercel.json`) so source data (`parts/`, `test-coverage/`, `screen-audit/`) and scripts stay out of the webroot. Screenshots under `public/` are tracked with Git LFS (`.gitattributes`).
+`build.ts` regenerates `public/index.html` through `explorer.ts` and `public/overview.html` directly; Vercel serves `public/` (`vercel.json`) so source data (`parts/`, `test-coverage/`, `screen-audit/`) and scripts stay out of the webroot. Screenshots under `public/` are tracked with Git LFS (`.gitattributes`); Vercel projects require **Settings → Git → Git Large File Storage (LFS)** enabled so PNGs are hydrated instead of served as LFS pointers. Exported `repository_link` fields retain their original `trezor/trezor-suite` monorepo-relative paths to keep baseline hashes unchanged; the explorer uses `github_url` for external links.
 
 [team-ownership.json](./parts/team-ownership.json) assigns every feature a frontend team (Connect, Earn, Growth, Network, Trade or Wallet) for all platforms. The backend team equals the frontend team unless `backend_team_assignments` lists the feature (for example, Connect for direct device communication, or domain-specific backend teams such as Network, Trade or Wallet where backend ownership differs from frontend). `build.ts` maps recorded inventory spellings through `team_aliases`, applies agreed reassignments (`agreed_team_changes`, e.g. Firmware → Growth, and per-feature `feature_teams`) with confidence `agreed`, and fails when a feature ends up without a canonical team. Where the desktop/web and mobile inventories disagreed, the primary desktop/web record wins unless `feature_teams` overrides it. The runtime and test-coverage baselines do not hash ownership, so team changes need no re-pinning.
 
