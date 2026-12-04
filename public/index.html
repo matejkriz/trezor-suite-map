@@ -3073,6 +3073,7 @@
                 sel: null,
                 plat: ['desktop', 'web', 'mobile'],
                 teams: [],
+                trole: 'any',
                 levels: [],
                 shots: 'any',
                 axis: 'desktop_automated',
@@ -3131,6 +3132,7 @@
                         .get('t')
                         .split('|')
                         .filter(t => TEAMS.includes(t));
+                if (['frontend', 'backend'].includes(p.get('tr'))) s.trole = p.get('tr');
                 if (p.has('l'))
                     s.levels = p
                         .get('l')
@@ -3162,6 +3164,7 @@
                 if (state.q) p.set('q', state.q);
                 if (state.plat.length !== 3) p.set('p', state.plat.join(','));
                 if (state.teams.length) p.set('t', state.teams.join('|'));
+                if (state.trole !== 'any') p.set('tr', state.trole);
                 if (state.levels.length) p.set('l', state.levels.join(','));
                 if (state.shots !== 'any') p.set('s', state.shots);
                 if (state.axis !== DEFAULT.axis) p.set('ax', state.axis);
@@ -3299,15 +3302,17 @@
                 const s = f.platforms?.[p];
                 return s === 'yes' || s === 'conditional';
             }
+            /* Teams the team filter matches for the chosen role: frontend, backend or either. */
+            function teamsOf(f) {
+                if (state.trole === 'frontend') return [f.team];
+                if (state.trole === 'backend') return [f.backend_team];
+                return [...new Set([f.team, f.backend_team])];
+            }
             function matches(f) {
                 const t = terms();
                 if (t.length && !t.every(x => f.searchText.includes(x))) return false;
                 if (!state.plat.some(p => availOn(f, p))) return false;
-                if (
-                    state.teams.length &&
-                    !state.teams.includes(f.team) &&
-                    !state.teams.includes(f.backend_team)
-                )
+                if (state.teams.length && !teamsOf(f).some(t => state.teams.includes(t)))
                     return false;
                 if (state.levels.length && !state.levels.includes(f.level)) return false;
                 if (state.shots !== 'any' && (state.shots === 'with') !== screensFor(f).length > 0)
@@ -3346,6 +3351,7 @@
                     state.q,
                     state.plat,
                     state.teams,
+                    state.teams.length ? state.trole : 'any',
                     state.levels,
                     state.shots,
                     state.linked,
@@ -3427,7 +3433,16 @@
                     );
                 if (state.q) parts.push(chip(`Search: “${esc(state.q)}”`, 'q'));
                 if (state.teams.length)
-                    parts.push(chip('Team: ' + state.teams.map(esc).join(', '), 'teams'));
+                    parts.push(
+                        chip(
+                            (state.trole === 'any'
+                                ? 'Team: '
+                                : state.trole === 'frontend'
+                                  ? 'Frontend team: '
+                                  : 'Backend team: ') + state.teams.map(esc).join(', '),
+                            'teams',
+                        ),
+                    );
                 if (state.levels.length)
                     parts.push(chip('Level: ' + state.levels.join(', '), 'levels'));
                 if (state.shots !== 'any')
@@ -3458,12 +3473,12 @@
             function renderFilters() {
                 const counts = new Map();
                 for (const f of F) {
-                    for (const t of new Set([f.team, f.backend_team]))
+                    for (const t of teamsOf(f))
                         counts.set('t:' + t, (counts.get('t:' + t) || 0) + 1);
                     counts.set('l:' + f.level, (counts.get('l:' + f.level) || 0) + 1);
                 }
-                const seg = (name, value, options) =>
-                    `<div class="seg" role="group">${options
+                const seg = (name, value, options, labelId) =>
+                    `<div class="seg" role="group"${labelId ? ` aria-labelledby="${labelId}"` : ''}>${options
                         .map(
                             ([v, l, dis]) =>
                                 `<button data-set="${esc(name)}" data-value="${esc(v)}" aria-pressed="${value === v}"${dis ? ' disabled' : ''}>${l}</button>`,
@@ -3483,7 +3498,16 @@
                     ).join('')}</div></div>`,
                 );
                 html.push(
-                    `<div class="fgroup"><h2>Team ${state.teams.length ? '<button class="link-btn" data-clear="teams">Reset</button>' : ''}</h2>${TEAMS.filter(
+                    `<div class="fgroup"><h2>Team ${state.teams.length || state.trole !== DEFAULT.trole ? '<button class="link-btn" data-clear="teamfilter">Reset</button>' : ''}</h2><p class="row-label" id="troleLabel" style="margin-top:0">Match team as</p><div style="margin-bottom:8px">${seg(
+                        'trole',
+                        state.trole,
+                        [
+                            ['any', 'Any'],
+                            ['frontend', 'Frontend'],
+                            ['backend', 'Backend'],
+                        ],
+                        'troleLabel',
+                    )}</div>${TEAMS.filter(
                         t => counts.get('t:' + t) || state.teams.includes(t),
                     )
                         .map(
@@ -5524,6 +5548,9 @@
                         cov: state.cov,
                     };
                     Object.assign(state, structuredClone(DEFAULT), keep);
+                } else if (key === 'teamfilter') {
+                    state.teams = [];
+                    state.trole = DEFAULT.trole;
                 } else state[key] = structuredClone(DEFAULT[key]);
                 update();
             }
